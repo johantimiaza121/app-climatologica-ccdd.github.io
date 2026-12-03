@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071827">
+<title>Ecuador Climate Watch</title>
+<style>
+  :root{--line:#244458;--text:#eaf4f8;--muted:#9bb2c1;--green:#35c58a;--yellow:#f3bd4e;--red:#f06b6b;--grey:#5b7385}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:linear-gradient(135deg,#061522,#0b2132 55%,#0a1a2a);color:var(--text);font-family:system-ui,"Segoe UI",Arial,sans-serif}
+  .wrap{max-width:1100px;margin:auto;padding:22px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{font-size:clamp(19px,3vw,26px);margin:0;letter-spacing:.4px}
+  .head-r{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px}
+  button{font:inherit;color:inherit}
+  #refresh{border:1px solid var(--line);background:#17384c;border-radius:9px;padding:8px 12px;cursor:pointer;font-size:12px}
+  #refresh:hover{border-color:#56c7d9}
+  .card{background:linear-gradient(145deg,#112b3e,#0e2435);border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:15px;margin:0 0 12px}
+  .strip{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:14px;padding:11px 15px;border:1px solid var(--line);border-radius:12px;background:#10283a;font-size:13px;cursor:pointer;line-height:1.4}
+  .strip:hover{border-color:#56c7d9}
+  .col{display:grid;gap:15px;align-content:start}
+  .answer-card{border-width:2px;text-align:center;position:relative;padding:22px 18px}
+  .answer-card .q{color:var(--muted);font-size:13px;margin:0 28px 8px}
+  .a-word{font-size:clamp(40px,8vw,58px);font-weight:850;letter-spacing:-1px;line-height:1.05}
+  .a-cap{font-size:17px;font-weight:700;margin-top:6px}
+  .a-desc{font-size:14px;line-height:1.5;margin-top:12px}
+  .a-meta{color:var(--muted);font-size:12px;margin-top:8px;line-height:1.5}
+  .a-close{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer;padding:6px}
+  .hint{color:var(--muted);font-size:12px;margin:-4px 0 10px}
+
+
+  .grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);gap:15px;margin-top:15px}
+  #map{display:block;width:100%;height:auto}
+  .prov{cursor:pointer;stroke:#eaf4f8;stroke-width:1;stroke-linejoin:round;outline:none;transition:filter .15s}
+  .prov:hover,.prov:focus-visible{filter:brightness(1.18)}
+  .prov.active{stroke:#fff;stroke-width:3.2}
+  .outline{fill:none;stroke:#071827;stroke-width:2.2;stroke-linejoin:round;pointer-events:none;opacity:.75}
+  .pulse{fill:none;stroke:#fff;stroke-width:2.5;pointer-events:none;animation:p 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes p{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.4)}}
+  .tag{pointer-events:none;font-weight:800;font-size:13px;text-anchor:middle;fill:#fff;paint-order:stroke;stroke:#071827;stroke-width:3.5px;stroke-linejoin:round}
+
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{border:1px solid var(--line);background:#10283a;border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .chip.on{border-color:#56c7d9;background:#153448}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .plist{display:grid;gap:8px;max-height:470px;overflow-y:auto;padding-right:4px}
+  .prow{width:100%;text-align:left;border:1px solid var(--line);background:#10283a;border-radius:12px;padding:10px 12px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+  .prow:hover,.prow.active{border-color:#56c7d9;background:#153448}
+  .p-name{font-weight:650;font-size:14px}
+  .p-mm{font-size:17px;font-weight:800;text-align:right}
+  .p-sub{font-size:11px;color:var(--muted)}
+  .p-badge{font-size:11px;font-weight:750;text-align:right}
+
+  #detail{margin-top:15px}
+  .d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .d-top h2{margin:0}
+  .d-sub{color:var(--muted);font-size:12px;margin-top:4px}
+  .d-now{font-size:34px;font-weight:800;text-align:right;line-height:1}
+  .d-now small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:5px}
+  .d-desc{margin:12px 0 4px;padding:11px 13px;border-left:3px solid;border-radius:0 9px 9px 0;background:#0c2030;font-size:14px;line-height:1.5}
+  .cities{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}
+  .day{display:grid;grid-template-columns:70px 64px 1fr auto auto;gap:10px;align-items:center;padding:11px 4px;border-top:1px solid #1d3a4e;font-size:14px}
+  .day:first-of-type{border-top:0}
+  .day .ic{text-align:center;font-size:22px;line-height:1}
+  .day .ic small{display:block;font-size:11px;color:#8fc8f5;margin-top:3px}
+  .day .t{font-weight:700;text-align:right;white-space:nowrap}
+  .day .mm{font-weight:700;text-align:right;min-width:62px}
+  .msg{padding:26px;text-align:center;color:var(--muted)}
+  footer{color:#7f9aaa;font-size:11px;line-height:1.6;margin:18px 2px 4px}
+  @media(max-width:800px){.grid{grid-template-columns:1fr}.plist{max-height:none}}
+  @media(max-width:520px){.wrap{padding:14px}.card{padding:14px}.day{grid-template-columns:52px 50px 1fr auto;font-size:13px}.day .mm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🌧️ ECUADOR CLIMATE WATCH</h1>
+    <div class="head-r"><span id="updated">Cargando…</span><button id="refresh">Actualizar</button></div>
+  </header>
+
+  <div class="strip" id="strip" role="button" tabindex="0">Cargando el pronóstico…</div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Mapa por provincias</h2>
+      <svg id="map" viewBox="0 0 735 575" role="group" aria-label="Mapa de Ecuador por provincias">
+        <rect x="13" y="115" width="185" height="178" rx="6" fill="#16364b" stroke="#244458"/>
+        <g id="layerProv"></g>
+        <path class="outline" d="M414,4L409,4L405,8L406,13L403,17L398,18L391,16L389,21L378,31L356,32L347,38L326,43L319,50L300,56L297,59L296,66L302,71L304,75L304,80L301,84L303,95L302,115L300,120L292,132L280,143L276,144L270,150L268,156L262,161L267,178L262,187L255,208L250,211L234,212L230,214L225,220L225,225L230,235L238,245L238,254L233,261L230,271L238,287L240,301L237,316L221,327L226,333L231,335L235,339L241,339L247,342L256,349L265,361L270,362L284,373L282,380L283,396L290,396L295,392L295,388L300,384L302,380L312,373L310,366L313,363L319,362L324,366L323,374L318,384L319,395L313,407L293,424L282,426L280,428L284,432L286,446L288,449L288,462L291,466L292,473L304,472L311,467L329,468L338,461L341,461L344,464L357,465L359,462L359,457L361,455L361,450L358,447L354,447L352,445L352,440L356,436L356,433L352,428L352,424L350,422L340,424L338,420L341,409L338,406L328,402L327,399L332,392L339,393L341,386L348,382L349,378L347,366L351,362L355,362L361,359L360,351L352,350L350,348L357,338L368,333L378,332L380,325L384,321L383,316L378,317L375,314L372,304L373,282L366,273L372,268L371,264L365,261L364,256L368,250L368,247L362,242L363,239L368,235L368,232L365,229L368,218L368,210L382,191L384,182L387,179L392,178L392,165L399,159L411,158L417,152L417,150L411,146L406,139L398,137L392,138L383,133L383,129L364,126L362,124L366,113L364,106L373,98L392,99L398,96L409,96L416,91L421,94L425,94L438,79L443,78L445,75L445,71L438,64L438,61L443,57L443,54L437,48L434,42L434,36L437,32L438,23L432,17L426,16L423,11Z"/><path class="outline" d="M454,23L440,23L438,32L435,36L435,42L438,48L444,54L444,57L439,61L440,66L446,71L446,75L443,79L438,80L425,95L421,95L416,92L409,97L398,97L392,100L373,99L366,106L368,112L363,122L364,125L383,128L385,130L385,133L392,137L398,136L406,138L409,140L410,144L418,150L418,152L411,159L399,160L393,165L393,178L385,182L383,191L369,210L369,218L366,227L369,235L364,239L364,242L370,248L366,253L365,258L366,261L371,263L373,266L368,274L375,283L373,287L373,304L375,311L378,316L383,315L385,317L385,321L378,333L368,334L364,337L358,338L352,348L359,349L361,351L362,359L348,366L350,378L349,382L342,386L342,390L339,394L332,393L328,399L330,402L338,405L342,409L339,422L341,423L350,421L353,424L353,428L357,432L357,436L353,440L353,445L358,446L362,450L360,462L355,467L352,465L344,465L341,462L338,462L329,469L311,468L304,473L298,473L294,475L290,474L286,479L278,484L266,482L263,487L263,492L266,499L272,503L272,507L265,517L265,522L269,525L278,521L286,514L289,509L295,508L302,512L304,515L314,518L321,525L335,521L339,522L343,527L350,530L352,544L357,546L364,537L363,528L365,526L376,526L384,520L385,504L384,500L380,497L382,469L378,463L378,457L387,446L387,432L397,423L399,419L407,416L415,405L419,405L422,402L423,391L429,382L428,371L431,368L442,365L440,361L437,361L435,363L431,361L433,357L436,357L439,354L439,342L434,334L439,327L438,318L442,315L440,303L445,295L445,289L442,286L442,282L451,273L450,263L452,261L461,261L469,255L469,248L457,239L453,233L454,220L450,218L446,212L446,208L449,203L446,190L453,185L454,180L459,175L460,163L465,159L466,145L468,143L476,144L479,140L485,138L489,132L496,127L495,122L490,121L485,117L485,113L494,106L495,100L500,94L500,89L511,76L511,71L517,68L510,62L511,55L509,53L501,53L496,56L490,56L485,54L478,48L466,44L459,35L458,29Z"/><path class="outline" d="M721,137L714,136L699,130L692,124L677,123L660,105L658,101L646,94L640,93L635,90L625,93L624,102L619,106L605,106L599,103L577,105L565,102L559,94L546,95L527,89L524,86L524,79L527,74L527,70L523,69L513,71L512,76L501,89L501,94L497,98L495,106L486,113L486,117L490,120L495,121L497,127L492,130L485,139L479,141L476,145L467,145L466,159L461,163L460,175L455,180L454,185L448,190L450,203L447,208L448,215L455,220L454,233L457,238L470,248L470,255L461,262L452,262L452,273L443,282L443,286L446,289L446,295L441,303L443,316L439,319L440,327L436,333L436,336L440,342L440,354L436,358L432,359L433,362L437,359L442,361L443,365L429,371L430,382L424,391L423,402L419,406L415,406L407,417L399,420L398,423L389,430L388,446L379,457L379,463L383,469L381,497L385,500L386,504L385,520L376,527L365,527L365,537L356,548L358,555L367,563L369,567L383,568L391,571L394,564L401,560L401,551L404,544L408,540L417,538L423,534L423,529L426,523L424,512L430,499L432,490L431,483L438,478L439,470L445,461L447,442L450,436L450,432L453,429L458,429L463,437L467,436L468,432L465,428L466,424L480,409L486,400L497,392L591,361L607,354L609,351L649,321L662,307L688,273L699,262L711,215L714,212L728,212L728,205L724,194L724,186L727,182L727,176L719,168L715,167L708,159L703,146L706,141L721,140Z"/>
+        <g id="layerTop"></g>
+      </svg>
+    </section>
+    <div class="col">
+      <section class="card answer-card" id="answer" hidden aria-live="polite"></section>
+      <section class="card">
+        <h2>Provincias, de mayor a menor riesgo</h2>
+        <div class="hint">Toca una provincia en el mapa o en la lista para ver si habrá lluvias fuertes.</div>
+        <div class="chips" id="chips"></div>
+        <div class="plist" id="plist"></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card" id="detail" hidden></section>
+
+  <footer>
+    Pronóstico por hora de modelos meteorológicos globales (Open-Meteo) para la cabecera cantonal principal de cada provincia (31 puntos); cada provincia muestra su peor caso. Temperaturas en °C. No es un aviso oficial y la lluvia local puede variar respecto al modelo. Fuerte: 30 mm en 24 h o 10 mm/h · Peligro: 60 mm en 24 h, 120 mm en 72 h o 30 mm/h (incluye lo caído en las últimas 24 h). En una emergencia llama al <b>911</b> y consulta al INAMHI.
+  </footer>
+</div>
+
+<script>
+/* ===== Umbrales (ajustables) ===== */
+const FUERTE  = {h24:30, h1:10};
+const PELIGRO = {h24:60, h72:120, h1:30};
+
+const GEO = {"esmeraldas": {"d": "M437,23L432,17L426,16L423,11L416,5L409,4L405,8L406,13L403,17L398,18L391,16L389,21L378,31L356,32L347,38L326,43L319,50L300,56L297,59L296,66L302,71L304,75L304,80L301,84L301,88L303,91L302,102L304,104L310,105L318,99L321,99L324,95L328,94L331,97L331,101L334,104L332,112L339,115L344,120L350,130L353,131L364,118L365,105L368,103L370,99L374,97L392,98L399,95L407,96L414,91L419,91L422,94L424,94L438,78L441,78L444,75L444,71L439,67L437,60L442,56L442,54L437,49L434,43L434,35L436,33Z", "c": [373, 65]}, "carchi": {"d": "M439,23L437,33L435,35L435,43L438,49L442,53L453,54L466,65L468,65L472,72L472,81L474,84L486,88L497,96L499,96L500,91L505,82L510,78L512,72L517,69L517,67L510,62L511,55L509,53L501,53L496,56L487,55L478,48L466,44L459,35L458,29L454,23Z", "c": [475, 59]}, "imbabura": {"d": "M497,97L488,90L474,85L471,81L471,72L469,67L453,55L445,54L438,60L440,67L445,71L446,74L443,78L438,79L424,95L422,95L419,92L414,92L407,97L399,96L393,98L391,101L395,106L399,107L415,106L427,109L440,105L449,106L456,111L458,115L466,116L475,111L482,111L486,113L494,106Z", "c": [451, 91]}, "pichincha": {"d": "M354,136L371,143L376,152L401,151L406,156L406,166L409,174L412,176L417,176L419,178L418,183L420,185L423,185L428,181L436,180L439,185L441,185L444,188L449,188L453,185L455,180L460,175L461,163L466,156L466,146L469,143L477,144L481,140L486,138L494,128L495,124L493,121L487,119L482,112L475,112L466,117L460,117L457,115L456,112L449,107L437,107L427,110L415,107L399,108L395,107L388,99L374,98L370,100L369,103L366,105L366,116L353,132Z", "c": [424, 137]}, "santodomingo": {"d": "M353,138L350,141L350,146L353,155L359,160L373,162L375,152L371,144L361,139Z", "c": [362, 150]}, "manabi": {"d": "M328,95L324,96L321,100L318,100L310,106L303,105L302,115L295,128L280,143L276,144L270,150L268,156L262,161L267,178L262,187L255,208L250,211L234,212L230,214L225,220L225,225L230,235L238,245L238,254L233,261L230,271L238,287L240,297L250,305L259,306L265,300L266,292L271,282L285,275L283,268L287,264L287,258L292,246L299,242L309,230L312,230L323,219L325,212L331,206L338,206L341,203L342,193L346,190L351,178L367,164L364,161L359,161L352,155L349,146L349,141L353,137L353,135L343,120L339,116L331,112L333,104L330,101L330,97Z", "c": [291, 197]}, "cotopaxi": {"d": "M401,152L382,152L377,154L375,157L375,161L387,173L387,177L383,185L382,191L369,209L369,218L367,221L366,231L368,233L370,242L385,253L406,232L412,229L425,229L427,227L432,226L435,223L443,224L447,219L446,208L450,202L447,190L439,186L436,181L428,182L425,185L420,186L417,183L417,178L412,177L408,174L405,166L405,156Z", "c": [403, 203]}, "tungurahua": {"d": "M464,242L463,240L458,239L455,236L454,219L449,218L443,225L435,225L432,228L427,228L425,230L412,230L406,233L390,249L389,253L400,260L414,261L424,266L430,266L444,255L449,253L462,252L464,250Z", "c": [428, 244]}, "losrios": {"d": "M376,163L368,164L352,178L347,190L343,193L342,202L350,206L351,212L348,221L344,224L339,225L329,234L322,245L322,248L318,256L318,272L320,278L327,284L327,287L341,302L345,309L346,319L358,323L369,323L373,316L374,308L371,302L372,282L370,279L370,272L383,257L383,252L369,242L367,233L365,231L366,221L368,218L368,209L381,191L382,185L386,177L386,173Z", "c": [353, 248]}, "bolivar": {"d": "M423,266L414,262L400,261L388,254L384,255L384,257L371,272L371,279L373,282L372,302L375,308L375,313L371,321L372,323L384,318L387,315L388,310L390,308L399,305L406,297L413,296L424,289L425,268Z", "c": [394, 284]}, "guayas": {"d": "M348,205L331,207L326,212L324,219L312,231L309,231L299,243L293,246L288,258L288,264L284,268L287,275L283,278L272,282L267,292L268,297L261,305L261,307L265,309L278,310L283,314L284,317L284,333L280,336L277,336L271,340L266,341L265,348L263,350L258,351L258,353L265,361L270,362L284,373L282,380L283,396L287,396L292,393L302,380L312,373L310,366L313,363L322,361L326,348L337,328L345,321L344,309L340,302L318,276L317,256L321,248L321,245L328,234L339,224L347,221L347,218L349,216Z", "c": [304, 306]}, "santaelena": {"d": "M241,300L239,302L239,311L237,316L226,324L222,325L221,327L226,333L231,335L235,339L244,340L257,350L263,349L264,342L266,340L283,333L282,314L276,310L265,310L250,306L246,302Z", "c": [254, 325]}, "chimborazo": {"d": "M377,322L379,326L384,327L391,336L398,342L406,342L411,339L414,343L419,343L423,345L433,358L438,357L439,341L435,333L440,326L439,318L442,314L442,311L434,306L424,292L413,297L406,298L399,306L390,309L388,315L384,319Z", "c": [415, 322]}, "canar": {"d": "M327,348L328,353L336,355L369,355L373,358L373,367L375,370L383,371L391,367L398,374L400,380L408,379L409,369L413,366L423,364L430,357L430,354L423,346L419,344L414,345L411,340L403,344L398,343L382,327L371,324L358,324L349,321L346,321L338,328Z", "c": [377, 348]}, "azuay": {"d": "M319,386L327,397L328,401L332,404L335,404L342,410L340,414L341,423L350,422L353,424L362,424L367,429L367,433L369,435L377,435L381,441L381,446L385,450L387,448L388,432L396,426L400,420L408,416L416,406L421,405L423,400L423,392L430,382L428,372L433,368L441,366L443,363L438,359L429,359L423,365L413,367L411,369L410,378L408,380L400,381L398,379L397,374L391,368L381,373L375,371L372,367L372,358L369,356L344,357L326,354L323,359L324,368Z", "c": [373, 392]}, "eloro": {"d": "M320,390L318,391L319,395L313,407L306,414L302,415L293,424L282,426L280,428L284,432L286,446L288,449L288,462L291,466L292,473L301,472L310,467L328,468L337,461L342,461L345,464L354,465L358,463L358,457L361,451L352,446L352,440L356,435L356,433L352,429L352,425L350,423L340,424L338,422L341,410L335,405L330,404Z", "c": [320, 438]}, "loja": {"d": "M265,483L263,487L263,492L266,499L272,503L272,507L265,517L266,523L271,525L278,521L286,514L289,509L292,508L298,509L304,515L314,518L321,525L325,525L335,521L339,522L343,527L348,528L350,530L352,544L355,546L358,555L367,563L369,567L377,567L387,570L391,569L390,534L393,521L385,513L386,502L380,496L382,467L379,464L378,459L383,451L379,445L380,441L378,437L369,436L366,433L366,429L362,425L353,426L353,429L357,433L353,440L353,446L357,447L362,451L359,457L359,463L356,466L345,465L342,462L337,462L328,469L310,468L301,473L290,474L286,479L278,484L272,482Z", "c": [342, 499]}, "zamora": {"d": "M397,427L393,428L389,432L388,448L380,456L379,459L380,464L383,467L383,487L381,496L387,502L386,513L394,521L391,534L392,565L401,560L401,551L404,544L408,540L417,538L423,534L423,529L426,523L424,512L427,507L427,503L430,499L430,494L432,490L431,483L438,478L440,469L439,466L426,464L421,453L417,448L405,442L400,432L400,429Z", "c": [405, 490]}, "morona": {"d": "M465,254L449,254L440,258L432,266L428,267L426,270L425,292L435,306L443,311L443,314L440,318L441,326L440,329L437,331L436,335L440,341L439,358L444,364L441,367L433,369L429,372L431,382L424,392L424,400L422,405L420,407L416,407L408,417L400,421L398,424L398,426L401,429L401,432L404,435L406,442L417,447L422,453L426,463L433,465L442,465L444,463L447,442L450,436L450,432L453,429L458,429L463,437L468,435L468,432L465,428L466,424L489,397L497,392L588,362L590,360L589,358L585,357L577,358L575,356L572,356L569,353L564,343L564,340L560,336L556,335L544,323L509,309L499,297L497,289L494,286L494,283L488,276L482,276L479,273L479,270L473,259Z", "c": [476, 354]}, "pastaza": {"d": "M464,251L466,254L474,259L480,270L480,273L488,275L495,283L495,286L498,289L500,297L509,308L517,310L520,313L529,315L544,322L556,334L560,335L565,340L565,343L572,355L575,355L577,357L585,356L591,359L596,359L607,354L609,351L649,321L695,266L695,262L692,259L687,258L683,254L677,253L672,248L661,247L653,243L632,244L626,241L621,241L614,235L614,229L612,227L603,226L600,228L592,228L580,235L573,231L566,230L563,227L557,226L554,228L547,228L543,230L537,230L513,236L501,237L493,240L467,239L465,241Z", "c": [581, 282]}, "napo": {"d": "M467,146L467,156L462,163L461,175L456,180L454,185L448,190L451,202L447,208L447,212L449,217L453,217L455,219L455,233L458,238L493,239L501,236L513,235L522,232L543,229L547,227L554,227L557,225L564,225L565,211L563,209L558,208L552,198L549,198L540,204L533,204L523,212L521,212L518,209L523,187L516,178L516,174L520,169L534,170L538,164L545,158L547,150L542,141L533,139L528,132L521,134L519,136L504,134L501,131L501,127L496,126L490,135L476,146L471,144Z", "c": [499, 189]}, "orellana": {"d": "M517,174L517,178L524,187L519,207L521,211L525,210L533,203L540,203L552,196L558,207L563,208L566,211L566,229L573,230L580,234L592,227L600,227L603,225L612,226L615,229L615,235L621,240L626,240L632,243L653,242L661,246L672,247L677,252L683,253L687,257L692,258L696,262L698,262L700,259L711,215L714,212L728,212L728,205L724,194L724,187L720,184L715,184L712,181L704,180L695,173L686,174L683,171L676,171L673,168L667,169L668,177L666,179L659,177L655,173L653,168L641,168L629,174L622,173L616,170L611,165L607,166L604,163L600,162L590,152L590,150L585,147L581,139L575,135L570,137L563,137L559,135L547,135L544,138L544,142L548,150L546,158L539,164L534,171L529,172L520,170Z", "c": [623, 197]}, "sucumbios": {"d": "M486,114L487,118L493,120L497,125L500,125L502,127L502,131L504,133L520,134L528,131L533,138L538,140L542,140L547,134L559,134L565,136L575,134L582,139L586,147L589,148L591,152L600,161L606,164L611,164L616,169L622,172L630,172L641,167L653,167L659,176L666,178L666,169L668,167L673,167L676,170L683,170L686,173L695,172L704,179L712,180L722,185L724,185L727,182L727,176L719,168L715,167L708,159L706,151L703,146L703,144L708,140L715,141L721,140L722,138L699,130L692,124L677,123L660,105L658,101L649,97L646,94L640,93L635,90L625,93L624,102L619,106L605,106L599,103L593,103L589,105L577,105L565,102L559,94L546,95L527,89L524,86L524,79L527,74L527,70L519,69L513,72L511,78L506,82L506,84L503,87L501,95L495,106Z", "c": [609, 129]}};
+const GAL_PATH = "M151,251L156,252L154,250Z M101,247L104,249L107,249L110,245L108,243L103,243Z M180,208L179,209L174,208L169,211L168,214L166,216L163,216L158,222L162,224L169,223L173,217L179,212Z M122,200L117,197L115,194L116,192L115,192L114,196L109,197L107,196L101,198L99,202L99,206L100,208L102,208L107,212L111,212L114,210L118,210L118,208L121,206L121,201Z M44,184L39,181L35,183L29,183L28,187L32,194L42,195L45,189Z M81,175L81,177L79,179L81,184L84,184L87,186L90,185L95,187L97,183L96,180L93,177L85,174Z M47,154L43,157L40,157L35,163L33,163L33,165L35,166L39,164L42,164L44,166L44,173L46,176L45,179L47,181L47,183L56,189L56,194L62,198L65,203L59,208L56,207L49,208L38,219L38,222L44,228L47,227L48,228L60,229L63,227L68,226L70,224L74,224L78,221L79,216L82,213L82,211L80,210L76,203L75,204L72,203L71,200L72,199L72,192L57,177L56,165L50,159Z M99,142L102,145L107,144L104,140L101,140Z M84,124L84,127L87,128Z";
+
+const PROVS = [
+ {id:'esmeraldas',name:'Esmeraldas',region:'Costa',pts:[{n:'Esmeraldas',lat:0.97,lng:-79.65},{n:'Quinindé',lat:0.32,lng:-79.47}]},
+ {id:'carchi',name:'Carchi',region:'Sierra',pts:[{n:'Tulcán',lat:0.81,lng:-77.72}]},
+ {id:'imbabura',name:'Imbabura',region:'Sierra',pts:[{n:'Ibarra',lat:0.35,lng:-78.12}]},
+ {id:'pichincha',name:'Pichincha',region:'Sierra',pts:[{n:'Quito',lat:-0.18,lng:-78.47},{n:'Cayambe',lat:0.04,lng:-78.15}]},
+ {id:'santodomingo',name:'Santo Domingo de los Tsáchilas',region:'Costa',pts:[{n:'Santo Domingo',lat:-0.25,lng:-79.17}]},
+ {id:'manabi',name:'Manabí',region:'Costa',pts:[{n:'Portoviejo',lat:-1.05,lng:-80.45},{n:'Manta',lat:-0.95,lng:-80.71},{n:'Chone',lat:-0.68,lng:-80.10},{n:'Pedernales',lat:0.07,lng:-80.05}]},
+ {id:'cotopaxi',name:'Cotopaxi',region:'Sierra',pts:[{n:'Latacunga',lat:-0.93,lng:-78.62}]},
+ {id:'tungurahua',name:'Tungurahua',region:'Sierra',pts:[{n:'Ambato',lat:-1.24,lng:-78.62}]},
+ {id:'losrios',name:'Los Ríos',region:'Costa',pts:[{n:'Babahoyo',lat:-1.80,lng:-79.53}]},
+ {id:'bolivar',name:'Bolívar',region:'Sierra',pts:[{n:'Guaranda',lat:-1.59,lng:-79.00}]},
+ {id:'guayas',name:'Guayas',region:'Costa',pts:[{n:'Guayaquil',lat:-2.17,lng:-79.92},{n:'Milagro',lat:-2.13,lng:-79.59}]},
+ {id:'santaelena',name:'Santa Elena',region:'Costa',pts:[{n:'Santa Elena',lat:-2.23,lng:-80.86}]},
+ {id:'chimborazo',name:'Chimborazo',region:'Sierra',pts:[{n:'Riobamba',lat:-1.67,lng:-78.65}]},
+ {id:'canar',name:'Cañar',region:'Sierra',pts:[{n:'Azogues',lat:-2.74,lng:-78.85}]},
+ {id:'azuay',name:'Azuay',region:'Sierra',pts:[{n:'Cuenca',lat:-2.90,lng:-79.00}]},
+ {id:'eloro',name:'El Oro',region:'Costa',pts:[{n:'Machala',lat:-3.26,lng:-79.96}]},
+ {id:'loja',name:'Loja',region:'Sierra',pts:[{n:'Loja',lat:-3.99,lng:-79.20}]},
+ {id:'zamora',name:'Zamora Chinchipe',region:'Amazonía',pts:[{n:'Zamora',lat:-4.07,lng:-78.95}]},
+ {id:'morona',name:'Morona Santiago',region:'Amazonía',pts:[{n:'Macas',lat:-2.31,lng:-78.12}]},
+ {id:'pastaza',name:'Pastaza',region:'Amazonía',pts:[{n:'Puyo',lat:-1.49,lng:-78.00}]},
+ {id:'napo',name:'Napo',region:'Amazonía',pts:[{n:'Tena',lat:-0.99,lng:-77.81}]},
+ {id:'orellana',name:'Orellana',region:'Amazonía',pts:[{n:'Coca',lat:-0.47,lng:-76.99}]},
+ {id:'sucumbios',name:'Sucumbíos',region:'Amazonía',pts:[{n:'Nueva Loja',lat:0.09,lng:-76.89}]},
+ {id:'galapagos',name:'Galápagos',region:'Galápagos',pts:[{n:'Puerto Ayora',lat:-0.74,lng:-90.31},{n:'Pto. Baquerizo Moreno',lat:-0.90,lng:-89.61}]}
+];
+const REGION_NAMES = ['Costa','Sierra','Amazonía','Galápagos'];
+const ALL = PROVS.flatMap(p => p.pts.map(c => (c.prov = p.id, c)));
+const $ = id => document.getElementById(id);
+const COLOR = {0:'#35c58a',1:'#f3bd4e',2:'#f06b6b'};
+const BADGE = ['Sin lluvias fuertes','Lluvias fuertes','Peligro de catástrofe'];
+const SVGNS = 'http://www.w3.org/2000/svg';
+let selected = null, selCity = -1, filter = 'Todas', loaded = false, topId = null, lastError = '';
+
+const fmt = n => (Math.round(n*10)/10).toLocaleString('es-EC',{maximumFractionDigits:1});
+const sum = a => a.reduce((x,y) => x+y, 0);
+const levelOf = c => (c.h24 >= PELIGRO.h24 || c.h72 >= PELIGRO.h72 || c.h1 >= PELIGRO.h1) ? 2
+                   : (c.h24 >= FUERTE.h24 || c.h1 >= FUERTE.h1) ? 1 : 0;
+const dayLevel = mm => mm >= PELIGRO.h24 ? 2 : mm >= FUERTE.h24 ? 1 : 0;
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const DIAS3 = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+const WMO = code =>
+  code === 0 ? ['☀️','Despejado'] : code <= 2 ? ['⛅','Parcialmente nublado'] : code === 3 ? ['☁️','Nublado'] :
+  code <= 48 ? ['🌫️','Niebla'] : code <= 57 ? ['🌦️','Llovizna'] :
+  code === 61 ? ['🌧️','Lluvia ligera'] : code === 63 ? ['🌧️','Lluvia'] : code <= 67 ? ['🌧️','Lluvia fuerte'] :
+  code <= 77 ? ['🌨️','Nieve'] : code === 80 ? ['🌦️','Chubascos ligeros'] : code === 81 ? ['🌧️','Chubascos'] :
+  code === 82 ? ['⛈️','Chubascos violentos'] : code <= 86 ? ['🌨️','Nevada'] :
+  code === 95 ? ['⛈️','Tormenta'] : ['⛈️','Tormenta con granizo'];
+
+function describe(level, thunder, h24){
+  if(level === 2) return 'Lluvias muy fuertes' + (thunder ? ' con tormentas eléctricas' : '') + '. Posibles inundaciones y deslizamientos de tierra.';
+  if(level === 1) return 'Lluvias fuertes' + (thunder ? ' con tormentas eléctricas' : '') + '. Posibles encharcamientos y crecidas de ríos y quebradas.';
+  if(thunder) return 'Posibles tormentas eléctricas aisladas.';
+  if(h24 >= 10) return 'Lluvia moderada. Sin riesgo mayor.';
+  if(h24 >= 1) return 'Llovizna o lluvia ligera.';
+  return 'Sin lluvia significativa.';
+}
+
+/* ===== Análisis de un punto: 24 h pasadas + pronóstico por hora ===== */
+function analyze(c, d){
+  const h = d.hourly.precipitation.map(v => v ?? 0), t = d.hourly.time;
+  const nowIdx = t.indexOf(d.current.time.slice(0,13) + ':00');
+  if(nowIdx < 24) throw new Error('Serie horaria incompleta');
+  const fut = h.slice(nowIdx, nowIdx + 72);
+  if(fut.length < 72) throw new Error('Pronóstico incompleto');
+  c.now = {t:d.current.temperature_2m, p:d.current.precipitation, code:d.current.weather_code};
+  c.past24 = sum(h.slice(nowIdx-24, nowIdx));
+  c.h72 = sum(fut);
+  const win = h.slice(nowIdx-24, nowIdx+72);
+  let best = 0; for(let i=0; i+24 <= win.length; i++) best = Math.max(best, sum(win.slice(i,i+24)));
+  c.h24 = best;
+  c.h1 = Math.max(...fut);
+  const pd = new Date(t[nowIdx + fut.indexOf(c.h1)]);
+  c.peakAt = c.h1 >= 1 ? DIAS[pd.getDay()] + ' ' + String(pd.getHours()).padStart(2,'0') + ':00' : '';
+  const D = d.daily;  // índice 0 = ayer
+  c.daily = [];
+  for(let i=1; i<D.time.length; i++) c.daily.push({date:D.time[i], code:D.weather_code[i], tmax:D.temperature_2m_max[i],
+     tmin:D.temperature_2m_min[i], prob:D.precipitation_probability_max[i], mm:D.precipitation_sum[i] ?? 0});
+  c.thunder = c.daily.slice(0,3).some(x => x.code >= 95);
+  c.level = levelOf(c);
+  c.modelTime = d.current.time;
+}
+
+async function fetchChunk(points){
+  const url = 'https://api.open-meteo.com/v1/forecast'
+    + '?latitude=' + points.map(c => c.lat).join(',') + '&longitude=' + points.map(c => c.lng).join(',')
+    + '&current=temperature_2m,precipitation,weather_code&hourly=precipitation'
+    + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum'
+    + '&temperature_unit=celsius&past_days=1&forecast_days=7&timezone=America%2FGuayaquil';
+  let err;
+  for(let i = 0; i < 2; i++){
+    const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 20000);
+    try{
+      const res = await fetch(url, {signal:ctrl.signal, cache:'no-store'});
+      if(!res.ok){ let m = ''; try{ m = (await res.json()).reason || ''; }catch(_){} throw new Error('HTTP ' + res.status + (m ? ' · ' + m : '')); }
+      let data = await res.json(); if(!Array.isArray(data)) data = [data];
+      if(data.length !== points.length) throw new Error('Respuesta incompleta');
+      return data;
+    }catch(e){ err = e; }
+    finally{ clearTimeout(to); }
+  }
+  throw err;
+}
+
+async function load(){
+  $('refresh').disabled = true; $('updated').textContent = 'Actualizando…';
+  const chunks = []; for(let i = 0; i < ALL.length; i += 8) chunks.push(ALL.slice(i, i+8));
+  const results = await Promise.allSettled(chunks.map(fetchChunk));
+  let failed = 0;
+  results.forEach((r,k) => chunks[k].forEach((c,i) => {
+    try{ if(r.status !== 'fulfilled') throw r.reason; analyze(c, r.value[i]); c.ok = c.has = true; }
+    catch(e){ c.ok = !!c.has; failed++; lastError = (e && e.message) || 'Error de red'; }
+  }));
+  const good = ALL.filter(c => c.ok).length;
+  if(!good){
+    if(!loaded) showError(lastError); else $('updated').textContent = 'Sin conexión · datos anteriores';
+  }else{
+    aggregate(); loaded = true; render();
+    const mt = ALL.filter(c => c.modelTime).map(c => c.modelTime).sort().pop();
+    $('updated').textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})
+      + (mt ? ' · lectura de las ' + mt.slice(11,16) : '') + (failed ? ' · datos parciales' : '');
+  }
+  $('refresh').disabled = false;
+}
+
+function aggregate(){
+  PROVS.forEach(p => {
+    const ok = p.pts.filter(c => c.ok);
+    p.nodata = !ok.length;
+    if(p.nodata){ Object.assign(p, {level:0,h24:0,h72:0,h1:0,thunder:false,score:-1,worst:p.pts[0]}); return; }
+    p.level = Math.max(...ok.map(c => c.level));
+    const crit = ok.filter(c => c.level === p.level);
+    p.worst = crit.reduce((a,b) => b.h24 > a.h24 ? b : a);
+    p.h24 = p.worst.h24; p.h72 = Math.max(...ok.map(c => c.h72)); p.h1 = Math.max(...ok.map(c => c.h1));
+    p.thunder = ok.some(c => c.thunder); p.score = p.level*1000 + p.h24;
+  });
+  topId = [...PROVS].sort((a,b) => b.score - a.score)[0].id;
+}
+
+function showError(msg){
+  $('strip').textContent = 'No se pudo obtener el pronóstico' + (msg ? ' (' + msg + ')' : '') + '. Revisa tu conexión y pulsa Actualizar.';
+  $('updated').textContent = 'Sin datos';
+  $('plist').innerHTML = '<div class="msg">Sin datos disponibles</div>';
+}
+
+/* ===== Mapa ===== */
+const provEls = {};
+(function buildMap(){
+  const L = $('layerProv');
+  PROVS.forEach(p => {
+    const el = document.createElementNS(SVGNS,'path');
+    el.setAttribute('d', p.id === 'galapagos' ? GAL_PATH : GEO[p.id].d);
+    el.setAttribute('class','prov'); el.setAttribute('fill','#5b7385'); el.setAttribute('tabindex','0'); el.setAttribute('role','button');
+    el.addEventListener('click', () => select(p.id));
+    el.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); select(p.id); } });
+    L.appendChild(el); provEls[p.id] = el;
+  });
+})();
+const center = id => id === 'galapagos' ? [105,205] : GEO[id].c;
+const short = n => n.replace(' de los Tsáchilas','');
+const colorOf = p => p.nodata ? '#5b7385' : COLOR[p.level];
+const badgeOf = p => p.nodata ? 'Sin datos' : BADGE[p.level];
+
+function paintMap(){
+  const T = $('layerTop'); T.innerHTML = '';
+  PROVS.forEach(p => {
+    const el = provEls[p.id];
+    el.setAttribute('fill', colorOf(p));
+    el.setAttribute('aria-label', p.name + ': ' + badgeOf(p) + (p.nodata ? '' : ', ' + fmt(p.h24) + ' mm en 24 horas'));
+    const ti = el.querySelector('title') || el.appendChild(document.createElementNS(SVGNS,'title'));
+    ti.textContent = p.name + (p.nodata ? '' : ' · ' + fmt(p.h24) + ' mm');
+    el.classList.toggle('active', p.id === selected);
+  });
+  if(selected) $('layerProv').appendChild(provEls[selected]);
+  new Set([topId, selected].filter(Boolean)).forEach(id => {
+    const p = PROVS.find(x => x.id === id), [x,y] = center(id), isTop = id === topId && p.level > 0;
+    if(isTop){
+      const c = document.createElementNS(SVGNS,'circle'); c.setAttribute('class','pulse');
+      c.setAttribute('cx',x); c.setAttribute('cy',y); c.setAttribute('r',14); T.appendChild(c);
+    }
+    const t = document.createElementNS(SVGNS,'text'); t.setAttribute('class','tag');
+    t.setAttribute('x', Math.min(Math.max(x,70),665)); t.setAttribute('y', y + 4);
+    t.textContent = (isTop ? '⚠ ' : '') + short(p.name); T.appendChild(t);
+  });
+}
+
+/* ===== Pantalla ===== */
+function render(){
+  renderStrip(); renderChips(); renderList(); paintMap(); renderAnswer(); detail();
+}
+
+function renderStrip(){
+  const top = PROVS.find(p => p.id === topId), s = $('strip');
+  s.onclick = () => select(topId);
+  s.onkeydown = e => { if(e.key === 'Enter') select(topId); };
+  s.innerHTML = top.level
+    ? '<i class="dot" style="background:'+COLOR[top.level]+'"></i><b>Provincia más afectada:</b> '+short(top.name)+' ('+top.worst.n+') · hasta '+fmt(top.h24)+' mm en 24 h · <span style="color:'+COLOR[top.level]+'">'+BADGE[top.level]+'</span>'
+    : '<i class="dot" style="background:'+COLOR[0]+'"></i>Ninguna provincia con lluvias fuertes ahora. Máximo previsto: '+fmt(top.h24)+' mm en 24 h ('+short(top.name)+').';
+}
+
+const ANSWER = [
+  {w:'SEGURO',   cap:'Sin lluvias fuertes'},
+  {w:'PROBABLE', cap:'Probables lluvias fuertes'},
+  {w:'SÍ',       cap:'Lluvias muy fuertes'}
+];
+function renderAnswer(){
+  const box = $('answer');
+  if(!selected){ box.hidden = true; return; }
+  const p = PROVS.find(x => x.id === selected); box.hidden = false;
+  if(p.nodata){
+    box.style.borderColor = '#244458';
+    box.innerHTML = '<button class="a-close" aria-label="Cerrar">✕</button><div class="q">'+short(p.name)+'</div><div class="a-word" style="color:#9bb2c1">–</div><div class="a-desc">Sin datos para esta provincia. Pulsa Actualizar.</div>';
+  }else{
+    const a = ANSWER[p.level], w = p.worst;
+    box.style.borderColor = COLOR[p.level];
+    box.innerHTML = '<button class="a-close" aria-label="Cerrar">✕</button>'
+      + '<div class="q">¿Habrá lluvias fuertes en '+short(p.name)+' en los próximos 3 días?</div>'
+      + '<div class="a-word" style="color:'+COLOR[p.level]+'">'+a.w+'</div>'
+      + '<div class="a-cap" style="color:'+COLOR[p.level]+'">'+a.cap+'</div>'
+      + '<div class="a-desc">'+describe(p.level, p.thunder, p.h24)+'</div>'
+      + '<div class="a-meta">Hasta '+fmt(p.h24)+' mm en 24 h en '+w.n+(w.peakAt ? ' · pico de '+fmt(w.h1)+' mm/h el '+w.peakAt : '')+' · 72 h: '+fmt(p.h72)+' mm</div>';
+  }
+  box.querySelector('.a-close').onclick = () => { selected = null; selCity = -1; render(); };
+}
+
+function regionLevel(r){ return Math.max(...PROVS.filter(p => p.region === r).map(p => p.level)); }
+function renderChips(){
+  const box = $('chips'); box.innerHTML = '';
+  ['Todas', ...REGION_NAMES].forEach(r => {
+    const b = document.createElement('button'); b.className = 'chip' + (filter === r ? ' on' : '');
+    b.innerHTML = (r === 'Todas' ? '' : '<i class="dot" style="background:'+COLOR[regionLevel(r)]+'"></i>') + r;
+    b.onclick = () => { filter = r; renderChips(); renderList(); };
+    box.appendChild(b);
+  });
+}
+function renderList(){
+  const box = $('plist'); box.innerHTML = '';
+  [...PROVS].filter(p => filter === 'Todas' || p.region === filter).sort((a,b) => b.score - a.score).forEach(p => {
+    const b = document.createElement('button'); b.className = 'prow' + (p.id === selected ? ' active' : '');
+    b.innerHTML = '<span class="p-name">'+p.name+'</span><span class="p-mm" style="color:'+colorOf(p)+'">'+(p.nodata ? '–' : fmt(p.h24)+' mm')+'</span>'
+      + '<span class="p-sub">'+p.region+' · '+p.worst.n+'</span><span class="p-badge" style="color:'+colorOf(p)+'">'+badgeOf(p)+'</span>';
+    b.onclick = () => select(p.id);
+    box.appendChild(b);
+  });
+}
+
+function select(id){
+  selected = id; selCity = -1;
+  if(!loaded) return;
+  render();
+  if(window.innerWidth <= 800) $('answer').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function detail(){
+  const box = $('detail');
+  if(!selected){ box.hidden = true; return; }
+  const p = PROVS.find(x => x.id === selected);
+  if(p.nodata){ box.hidden = true; return; }
+  const ok = p.pts.filter(c => c.ok);
+  const c = selCity >= 0 && p.pts[selCity] && p.pts[selCity].ok ? p.pts[selCity] : p.worst;
+  box.hidden = false;
+  const [ic] = WMO(c.now.code);
+  const rows = c.daily.map((d,i) => {
+    const dt = new Date(d.date + 'T12:00:00'), [e,txt] = WMO(d.code);
+    const lab = i === 0 ? 'Hoy' : DIAS3[dt.getDay()] + ' ' + dt.getDate();
+    return '<div class="day"><b>'+lab+'</b><div class="ic">'+e+'<small>'+(d.prob ?? 0)+'%</small></div><div>'+txt+'</div>'
+      + '<div class="mm" style="color:'+COLOR[dayLevel(d.mm)]+'">'+fmt(d.mm)+' mm</div><div class="t">'+Math.round(d.tmin)+'°C / '+Math.round(d.tmax)+'°C</div></div>';
+  }).join('');
+  box.innerHTML = '<div class="d-top"><div><h2>'+p.name+' · '+c.n+'</h2><div class="d-sub">'+p.region+' · próximos 7 días · temperaturas en °C</div></div>'
+    + '<div class="d-now">'+ic+' '+Math.round(c.now.t)+'°C<small>Ahora'+(c.now.p > 0 ? ' · llueve '+fmt(c.now.p)+' mm' : '')+' · últimas 24 h: '+fmt(c.past24)+' mm</small></div></div>'
+    + '<div class="d-desc" style="border-color:'+COLOR[c.level]+'">'+describe(c.level, c.thunder, c.h24)
+    + (c.h24 >= 1 ? ' Hasta '+fmt(c.h24)+' mm en 24 h' + (c.peakAt ? ' · pico '+fmt(c.h1)+' mm/h el '+c.peakAt : '') + '.' : '')+'</div>'
+    + (ok.length > 1 ? '<div class="cities" id="cities"></div>' : '') + '<div>'+rows+'</div>';
+  if(ok.length > 1){
+    const cb = $('cities');
+    p.pts.forEach((x,i) => { if(!x.ok) return;
+      const b = document.createElement('button'); b.className = 'chip' + (x === c ? ' on' : '');
+      b.innerHTML = '<i class="dot" style="background:'+COLOR[x.level]+'"></i>'+x.n;
+      b.onclick = () => { selCity = i; detail(); }; cb.appendChild(b); });
+  }
+}
+
+$('refresh').addEventListener('click', load);
+document.addEventListener('visibilitychange', () => { if(!document.hidden && loaded) load(); });
+setInterval(load, 15*60*1000);
+load();
+</script>
+</body>
+</html>
